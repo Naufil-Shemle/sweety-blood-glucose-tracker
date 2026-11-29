@@ -1,4 +1,4 @@
-import "dotenv/config";
+import "../config/env.js";
 import bcrypt from "bcryptjs";
 import { pool } from "./pool.js";
 const slots = ["morning", "after_breakfast", "after_lunch", "after_dinner"];

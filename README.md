@@ -26,6 +26,8 @@ A small full-stack app for keeping track of up to four daily blood glucose readi
    npm --prefix server run db:seed
    ```
 
+   The server loads the project-root `.env` automatically, so these commands can be run directly in PowerShell without setting `DOTENV_CONFIG_PATH`.
+
 ## Run the app
 
 From the project root, start both the API and frontend:
