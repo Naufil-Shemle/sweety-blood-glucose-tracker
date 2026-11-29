@@ -1,0 +1,74 @@
+# Sweety – Blood Glucose Tracker
+
+A small full-stack app for keeping track of up to four daily blood glucose readings, with daily, month-to-date and previous-month summaries. Built with React + Vite, Node.js/Express and PostgreSQL. Each reading belongs to the signed-in user.
+
+## What you need
+
+- Node.js 20 or newer and npm
+- PostgreSQL 14 or newer, running locally
+- A terminal (PowerShell on Windows works)
+
+## First-time setup
+
+1. Install PostgreSQL from [postgresql.org/download](https://www.postgresql.org/download/) if it is not installed. During setup, note the password you choose for the `postgres` user.
+2. Create a database named `sweety`. In pgAdmin, right-click **Databases → Create → Database**, enter `sweety`, and save. Alternatively, use `createdb -U postgres sweety` in a terminal.
+3. In the project root, copy `.env.example` to `.env` and edit `DATABASE_URL` to use your PostgreSQL username and password. For example: `postgresql://postgres:YOUR_PASSWORD@localhost:5432/sweety`. Change `JWT_SECRET` to a long private random string. `.env` is ignored by git; never commit it.
+4. Install dependencies from the project root:
+
+   ```powershell
+   npm run install:all
+   ```
+
+5. Create the database tables and insert a demo user with sample data:
+
+   ```powershell
+   npm --prefix server run db:init
+   npm --prefix server run db:seed
+   ```
+
+## Run the app
+
+From the project root, start both the API and frontend:
+
+```powershell
+npm run dev
+```
+
+Open <http://localhost:5173>. The API runs on <http://localhost:4000> and has a health check at `/api/health`. Sign in using the demo credentials below or create an account.
+
+**Demo account:** `demo@sweety.local` / `Sweetie123!` (change these in `.env` before running the seed script if desired). Running the seed script resets sample readings for that demo account.
+
+## Useful commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Run client and server together |
+| `npm --prefix server run dev` | Run just the API |
+| `npm --prefix client run dev` | Run just the frontend |
+| `npm --prefix client run build` | Build the frontend for production |
+| `npm --prefix server test` | Run reading validation tests (no database needed) |
+| `npm --prefix server run db:init` | Create/update the database tables |
+| `npm --prefix server run db:seed` | Create/reset the demo user and readings |
+
+## API overview
+
+- `POST /api/auth/register` and `POST /api/auth/login`
+- Authenticated `GET /api/readings?date=YYYY-MM-DD&page=1&limit=20`, `POST /api/readings`, `PUT /api/readings/:id`, `DELETE /api/readings/:id`
+- Authenticated `GET /api/reports?date=YYYY-MM-DD` (daily, month-to-date and previous month)
+
+The API validates reading values (whole number, 40–600 mg/dl), dates, unique daily slots and the four-per-day cap. Passwords use bcrypt hashes. JWT bearer tokens protect reading and report endpoints, and SQL queries scope records to the authenticated account.
+
+## Tests and screenshots
+
+Run the backend validation unit tests with `npm --prefix server test`; they cover required values, range boundaries, whole numbers, calendar dates, slots and future dates. API integration tests against a disposable test database and React Testing Library form tests would be useful next steps. For the requested demo screenshots/recording, run the app, sign in, capture the daily view and reports, then save the files in `outputs/` before submitting.
+
+## Notes
+
+- **Assumptions:** Dates are calendar dates in the user's local timezone; readings have one of four fixed slots. Average values are rounded to one decimal. “Monthly” means the entire previous calendar month, even when the selected date is earlier in the current month.
+- **With more time:** Add automated API and frontend tests, deployment and database migration guidance, rate limiting and refresh-token/session management, and a short captured product walkthrough. This assignment is a learning project, not a substitute for clinical advice.
+
+## Submission checklist
+
+- Create a public GitHub repository and make regular commits as you work; push the project after adding your own `.env`-free setup verification.
+- Keep `.env` and real credentials out of git.
+- Add screenshots or a 2–3 minute recording to `outputs/` before submitting.
