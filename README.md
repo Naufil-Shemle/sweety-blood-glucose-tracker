@@ -38,6 +38,24 @@ npm run dev
 
 Open <http://localhost:5173>. The API runs on <http://localhost:4000> and has a health check at `/api/health`. Sign in using the demo credentials below or create an account.
 
+## Publish the frontend with GitHub Pages
+
+GitHub Pages publishes static files. It can host the built React frontend, but it does not run the Express API or PostgreSQL database. Those need a separate API and database host. This repository includes a GitHub Actions workflow for the frontend; the workflow expects the deployed API URL in the `VITE_API_URL` repository variable.
+
+1. Deploy a PostgreSQL database and the API on a server host (for example, Render). For the API service, use this repository with **Root Directory** `server`, **Build Command** `npm ci`, and **Start Command** `npm start`.
+2. Set these API service environment variables in the hosting dashboard:
+   - `DATABASE_URL`: the database host's connection URL (use the private/internal URL if the API and database share a host).
+   - `JWT_SECRET`: a new, long random secret. Do not reuse the example value.
+   - `CLIENT_ORIGIN`: `https://naufil-shemle.github.io` (the site origin, without the repository path).
+3. Initialize the hosted database once. For Render, copy the database's external URL into your local root `.env` as `DATABASE_URL` and run `npm --prefix server run db:init` from this project folder. Keep the URL private and never commit `.env`.
+4. After the API is live, copy its base URL, such as `https://your-api.onrender.com` (omit `/api`). In GitHub, open **Settings → Secrets and variables → Actions → Variables**, add a repository variable named `VITE_API_URL` with that URL.
+5. In GitHub, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
+6. Push the `.github/workflows/pages.yml` workflow to the `main` branch. GitHub Actions builds and deploys the frontend at <https://naufil-shemle.github.io/sweety-blood-glucose-tracker/>. Check the **Actions** tab for the deploy result.
+
+The `VITE_API_URL` variable is included in the public frontend build, so it must contain only the API address, never a password or secret. The API's `CLIENT_ORIGIN` must match the Pages site origin so browsers can make cross-origin API requests. The React app cannot save or load readings until the API and database are deployed and configured.
+
+More details: [GitHub Pages with Actions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), [Render Express deployment](https://render.com/docs/deploy-node-express-app), and [Render environment variables](https://render.com/docs/configure-environment-variables).
+
 **Demo account:** `demo@sweety.local` / `Sweetie123!` (change these in `.env` before running the seed script if desired). Running the seed script resets sample readings for that demo account.
 
 ## Useful commands

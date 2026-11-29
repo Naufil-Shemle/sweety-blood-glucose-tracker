@@ -6,7 +6,8 @@ const todayIso=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.get
 const localIso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const displayDate=(date,options={day:'numeric',month:'short',year:'numeric'})=>new Date(`${date}T12:00:00`).toLocaleDateString('en-US',options);
 const prettyRange=(a,b)=>a===b?displayDate(a):`${displayDate(a,{day:'numeric',month:'short'})} – ${displayDate(b,{day:'numeric',month:'short',year:'numeric'})}`;
-async function api(path,{token,...opts}={}){const r=await fetch(`/api${path}`,{...opts,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`} :{}),...opts?.headers}});if(r.status===204)return null;const data=await r.json();if(!r.ok)throw new Error(data.error||'Something went wrong.');return data}
+const apiBase=(import.meta.env.VITE_API_URL||'').replace(/\/+$/,'');
+async function api(path,{token,...opts}={}){const r=await fetch(`${apiBase}/api${path}`,{...opts,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`} :{}),...opts?.headers}});if(r.status===204)return null;const data=await r.json();if(!r.ok)throw new Error(data.error||'Something went wrong.');return data}
 function App(){
  const [token,setToken]=useState(()=>localStorage.getItem('sweety-token'));const [user,setUser]=useState(()=>JSON.parse(localStorage.getItem('sweety-user')||'null'));
  const [theme,setTheme]=useState(()=>localStorage.getItem('sweety-theme')==='dark'?'dark':'light');
