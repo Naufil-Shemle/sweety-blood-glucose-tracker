@@ -33,6 +33,7 @@ jobs:
         run: npm ci --prefix client
       - name: Build frontend
         run: npx vite build --base=/sweety-blood-glucose-tracker/
+        working-directory: client
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
       - name: Upload Pages artifact
