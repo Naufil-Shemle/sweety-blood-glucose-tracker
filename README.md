@@ -89,8 +89,3 @@ Run the backend validation unit tests with `npm --prefix server test`; they cove
 - The seed script has no shared demo password and refuses to run against a remote database. Do not put demo credentials in GitHub or seed a hosted database.
 - **With more time:** Add automated API and frontend tests, deployment and database migration guidance, rate limiting and refresh-token/session management, and a short captured product walkthrough. This assignment is a learning project, not a substitute for clinical advice.
 
-## Submission checklist
-
-- Create a public GitHub repository and make regular commits as you work; push the project after adding your own `.env`-free setup verification.
-- Keep `.env` and real credentials out of git.
-- Add screenshots or a 2–3 minute recording to `outputs/` before submitting.
