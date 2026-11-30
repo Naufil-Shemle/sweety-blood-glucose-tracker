@@ -19,14 +19,17 @@ A small full-stack app for keeping track of up to four daily blood glucose readi
    npm run install:all
    ```
 
-5. Create the database tables and insert a demo user with sample data:
+5. Create the database tables:
 
    ```powershell
    npm --prefix server run db:init
-   npm --prefix server run db:seed
    ```
 
    The server loads the project-root `.env` automatically, so these commands can be run directly in PowerShell without setting `DOTENV_CONFIG_PATH`.
+
+   Sample data is optional and for a **local database only**. To seed it, edit your local `.env`: set `ALLOW_DEMO_SEED=true`, set a demo email ending in `.test`, and choose a unique password with at least 16 characters. Then run `npm --prefix server run db:seed`. The script refuses remote database URLs, resets readings for that local demo account when rerun, and never prints its password.
+
+   If you ran an older version of the seed script against a hosted database, check its `users` table for the old shared demo account `demo@sweety.local`. If that seeded account exists, delete that account in pgAdmin; its sample readings are deleted with it. Do not delete other users.
 
 ## Run the app
 
@@ -36,7 +39,7 @@ From the project root, start both the API and frontend:
 npm run dev
 ```
 
-Open <http://localhost:5173>. The API runs on <http://localhost:4000> and has a health check at `/api/health`. Sign in using the demo credentials below or create an account.
+Open <http://localhost:5173>. The API runs on <http://localhost:4000> and has a health check at `/api/health`. Create your own account. If you opted into local seeding, sign in with the credentials you chose privately in your local `.env`.
 
 ## Publish the frontend with GitHub Pages
 
@@ -56,8 +59,6 @@ The `VITE_API_URL` variable is included in the public frontend build, so it must
 
 More details: [GitHub Pages with Actions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), [Render Express deployment](https://render.com/docs/deploy-node-express-app), and [Render environment variables](https://render.com/docs/configure-environment-variables).
 
-**Demo account:** `demo@sweety.local` / `Sweetie123!` (change these in `.env` before running the seed script if desired). Running the seed script resets sample readings for that demo account.
-
 ## Useful commands
 
 | Command | Purpose |
@@ -68,7 +69,7 @@ More details: [GitHub Pages with Actions](https://docs.github.com/en/pages/getti
 | `npm --prefix client run build` | Build the frontend for production |
 | `npm --prefix server test` | Run reading validation tests (no database needed) |
 | `npm --prefix server run db:init` | Create/update the database tables |
-| `npm --prefix server run db:seed` | Create/reset the demo user and readings |
+| `npm --prefix server run db:seed` | Create/reset a local-only demo user and readings (requires explicit opt-in in `.env`) |
 
 ## API overview
 
@@ -85,6 +86,7 @@ Run the backend validation unit tests with `npm --prefix server test`; they cove
 ## Notes
 
 - **Assumptions:** Dates are calendar dates in the user's local timezone; readings have one of four fixed slots. Average values are rounded to one decimal. “Monthly” means the entire previous calendar month, even when the selected date is earlier in the current month.
+- The seed script has no shared demo password and refuses to run against a remote database. Do not put demo credentials in GitHub or seed a hosted database.
 - **With more time:** Add automated API and frontend tests, deployment and database migration guidance, rate limiting and refresh-token/session management, and a short captured product walkthrough. This assignment is a learning project, not a substitute for clinical advice.
 
 ## Submission checklist
