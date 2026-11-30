@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isCalendarDate, validateReading } from '../src/utils/readingValidation.js';
+import { isCalendarDate, todayInTimeZone, validateReading } from '../src/utils/readingValidation.js';
 
 const valid = { date: '2026-01-15', slot: 'morning', value: 110 };
 
@@ -18,13 +18,17 @@ test('requires a value and rejects values outside the range', () => {
 
 test('rejects impossible dates and unknown slots', () => {
   assert.equal(isCalendarDate('2026-02-30'), false);
+  assert.equal(isCalendarDate('2026-02-29'), false);
+  assert.equal(isCalendarDate('2024-02-29'), true);
+  assert.equal(isCalendarDate(['2026-01-15']), false);
   assert.equal(validateReading({ ...valid, date: '2026-02-30' }), 'Please enter a valid date.');
   assert.match(validateReading({ ...valid, slot: 'midnight' }), /valid time slot/);
 });
 
-test('rejects dates after the current local calendar day', () => {
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const date = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
-  assert.equal(validateReading({ ...valid, date }), 'Date cannot be in the future.');
+test('compares future dates in the browser-provided time zone', () => {
+  const instant = new Date('2026-11-29T19:00:00.000Z');
+  assert.equal(todayInTimeZone('Asia/Kolkata', instant), '2026-11-30');
+  assert.equal(validateReading({ ...valid, date: '2026-11-30', timeZone: 'Asia/Kolkata' }, instant), null);
+  assert.equal(validateReading({ ...valid, date: '2026-11-30', timeZone: 'UTC' }, instant), 'Date cannot be in the future.');
+  assert.match(validateReading({ ...valid, timeZone: 'Not/A_Zone' }, instant), /valid time zone/);
 });

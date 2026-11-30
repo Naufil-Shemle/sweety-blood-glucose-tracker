@@ -7,7 +7,7 @@ const select = `SELECT id, to_char(reading_date,'YYYY-MM-DD') AS date, slot, val
 router.get('/', async (req,res,next) => {
   try {
     const date = req.query.date;
-    if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({error:'Please enter a valid date.'});
+    if (date && !isCalendarDate(date)) return res.status(400).json({error:'Please enter a valid date.'});
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit,10) || 20)); const page = Math.max(1, parseInt(req.query.page,10) || 1); const offset=(page-1)*limit;
     const args = [req.user.sub]; let where='user_id=$1';
     if (date) { args.push(date); where += ` AND reading_date=$${args.length}`; }
@@ -17,8 +17,9 @@ router.get('/', async (req,res,next) => {
 });
 router.post('/', async (req,res,next) => {
   const error=validateReading(req.body); if(error) return res.status(400).json({error});
-  const {date,slot,value}=req.body; const client=await pool.connect();
+  const {date,slot,value}=req.body; let client;
   try {
+    client=await pool.connect();
     await client.query('BEGIN');
     // Serialize adds per account so simultaneous requests cannot pass the four-per-day check together.
     await client.query('SELECT pg_advisory_xact_lock(hashtext($1::text))', [req.user.sub]);
@@ -28,8 +29,11 @@ router.post('/', async (req,res,next) => {
     if(rows.length) { await client.query('ROLLBACK'); return res.status(409).json({error:`You already have an ${names[slot]} reading for this date.`}); }
     const result=await client.query(`INSERT INTO readings(user_id,reading_date,slot,value) VALUES($1,$2,$3,$4) RETURNING id,to_char(reading_date,'YYYY-MM-DD') AS date,slot,value`,[req.user.sub,date,slot,Number(value)]);
     await client.query('COMMIT'); res.status(201).json({reading:result.rows[0]});
-  } catch(e) { await client.query('ROLLBACK'); if(e.code==='23505') return res.status(409).json({error:`You already have an ${names[slot]} reading for this date.`}); next(e); }
-  finally { client.release(); }
+  } catch(e) {
+    if(client) { try { await client.query('ROLLBACK'); } catch {} }
+    if(e.code==='23505') return res.status(409).json({error:`You already have an ${names[slot]} reading for this date.`});
+    next(e);
+  } finally { client?.release(); }
 });
 router.put('/:id', async (req,res,next) => {
   const error=validateReading(req.body); if(error) return res.status(400).json({error});
